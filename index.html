@@ -8,25 +8,38 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <main class="shell">
+    <nav class="global-nav" aria-label="Global navigation">
+      <a class="brand" href="/" aria-label="Party RSVP">Party</a>
+      <div class="global-links">
+        <a href="#register">등록</a>
+        <a href="#participants">참가자</a>
+      </div>
+      <button class="nav-menu" type="button" aria-label="메뉴">Menu</button>
+    </nav>
+
+    <nav class="sub-nav" aria-label="Party navigation">
+      <strong>Christmas Party</strong>
+      <a class="sub-nav-button" href="#register">참가하기</a>
+    </nav>
+
+    <main>
       <section class="hero">
-        <div>
-          <p class="eyebrow">PARTY RSVP</p>
-          <h1>누가 오는지<br />한눈에 확인하세요</h1>
-        </div>
+        <p class="eyebrow">PARTY RSVP</p>
+        <h1>누가 오는지<br />한눈에 확인하세요</h1>
+        <p class="hero-copy">작가와 모델, 또 다른 소중한 분들을 한곳에서 확인하세요.</p>
         <div class="total">
           <strong id="total-count">0</strong>
           <span>총 참가자</span>
         </div>
       </section>
 
-      <section class="stats" aria-label="참가자 유형별 인원">
-        <article><span class="dot artist"></span><p>작가</p><strong><span id="artist-count">0</span><small>명</small></strong></article>
-        <article><span class="dot model"></span><p>모델</p><strong><span id="model-count">0</span><small>명</small></strong></article>
-        <article><span class="dot other"></span><p>그 외</p><strong><span id="other-count">0</span><small>명</small></strong></article>
+      <section class="stats-section" aria-label="참가자 유형별 인원">
+        <article><p>작가</p><strong><span id="artist-count">0</span><small>명</small></strong></article>
+        <article><p>모델</p><strong><span id="model-count">0</span><small>명</small></strong></article>
+        <article><p>그 외</p><strong><span id="other-count">0</span><small>명</small></strong></article>
       </section>
 
-      <section class="content">
+      <section class="content" id="register">
         <form class="form-card" id="participant-form">
           <div class="form-heading">
             <span>참가 등록</span>
@@ -56,7 +69,7 @@
           <button type="submit" id="submit-button">참가 등록하기</button>
         </form>
 
-        <div class="list-card">
+        <div class="list-card" id="participants">
           <div class="list-heading">
             <span>참가자 명단</span>
             <p id="list-count">0명</p>
