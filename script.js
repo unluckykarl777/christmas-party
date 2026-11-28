@@ -51,7 +51,7 @@ function renderParticipants(participants) {
     other: participants.filter((item) => item.category === "other").length,
   };
 
-  document.querySelector("#total-count").textContent = participants.length;
+  document.querySelector("#total-count").textContent = `${participants.length}명`;
   document.querySelector("#artist-count").textContent = counts.artist;
   document.querySelector("#model-count").textContent = counts.model;
   document.querySelector("#other-count").textContent = counts.other;
