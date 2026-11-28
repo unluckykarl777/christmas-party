@@ -176,6 +176,33 @@ button, a { -webkit-tap-highlight-color: transparent; }
   line-height: 1.47;
 }
 
+.hero-register-button {
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 24px;
+  border-radius: 9999px;
+  background: #c82d1e;
+  color: #fff;
+  text-decoration: none;
+  font-size: 17px;
+  font-weight: 600;
+  transition: transform 80ms ease, background-color 80ms ease;
+}
+
+.hero-register-button:active {
+  transform: scale(0.95);
+  background: #a82418;
+}
+
+.hero-register-button:focus-visible {
+  outline: 2px solid #c82d1e;
+  outline-offset: 3px;
+}
+
 .hero-copy {
   max-width: 620px;
   margin: 18px 0 28px;
