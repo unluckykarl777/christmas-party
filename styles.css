@@ -241,7 +241,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 .intro-copy p {
   margin: 0 0 18px;
-  font-size: 21px;
+  color: #6e6e73;
+  font-size: 17px;
   line-height: 1.47;
   letter-spacing: -0.374px;
 }
