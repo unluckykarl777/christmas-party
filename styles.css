@@ -179,7 +179,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .hero-register-button {
   width: fit-content;
   min-height: 44px;
-  margin-top: 8px;
+  margin: 36px auto 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
