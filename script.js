@@ -14,10 +14,38 @@ const submitButton = document.querySelector("#submit-button");
 const message = document.querySelector("#message");
 const participantList = document.querySelector("#participant-list");
 const emptyList = document.querySelector("#empty-list");
+const editPasswordInput = document.querySelector("#edit-password");
+const editDialog = document.querySelector("#edit-dialog");
+const editForm = document.querySelector("#edit-form");
+const editClose = document.querySelector("#edit-close");
+const editNameInput = document.querySelector("#edit-name");
+const editWorkplaceInput = document.querySelector("#edit-workplace");
+const editWorkplaceField = document.querySelector("#edit-workplace-field");
+const editCurrentPasswordInput = document.querySelector("#edit-current-password");
+const editMessage = document.querySelector("#edit-message");
+let editingParticipant = null;
 
 function getCategory() {
   return document.querySelector('input[name="category"]:checked').value;
 }
+
+async function hashPassword(password) {
+  const bytes = new TextEncoder().encode(password);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function getEditCategory() {
+  return document.querySelector('input[name="editCategory"]:checked')?.value;
+}
+
+document.querySelectorAll('input[name="editCategory"]').forEach((radio) => {
+  radio.addEventListener("change", () => {
+    editWorkplaceField.hidden = getEditCategory() !== "other";
+  });
+});
 
 document.querySelectorAll('input[name="category"]').forEach((radio) => {
   radio.addEventListener("change", () => {
@@ -33,7 +61,7 @@ async function loadParticipants() {
 
   const { data, error } = await supabase
     .from("party_participants")
-    .select("id,name,category,workplace")
+    .select("id,name,category,workplace,edit_password_hash")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -76,15 +104,97 @@ function renderParticipants(participants) {
     item.innerHTML = `
       <div class="avatar"></div>
       <div class="person"><strong></strong><span></span></div>
-      <span class="tag ${participant.category}"></span>
+      <div class="participant-actions">
+        <span class="tag ${participant.category}"></span>
+        <button class="edit-button" type="button">수정</button>
+      </div>
     `;
     item.querySelector(".avatar").textContent = participant.name.slice(0, 1);
     item.querySelector(".person strong").textContent = participant.name;
     item.querySelector(".person span").textContent = detail;
     item.querySelector(".tag").textContent = categoryLabel;
+    item.querySelector(".edit-button").addEventListener("click", () => openEditDialog(participant));
     participantList.append(item);
   });
 }
+
+function openEditDialog(participant) {
+  if (!participant.edit_password_hash) {
+    editMessage.textContent = "이 참가자는 이전 등록 방식으로 비밀번호가 없습니다.";
+  } else {
+    editMessage.textContent = "";
+  }
+  editingParticipant = participant;
+  editNameInput.value = participant.name;
+  editWorkplaceInput.value = participant.workplace || "";
+  editCurrentPasswordInput.value = "";
+
+  const categoryRadio = document.querySelector(
+    `input[name="editCategory"][value="${participant.category}"]`,
+  );
+  categoryRadio.checked = true;
+  editWorkplaceField.hidden = participant.category !== "other";
+  editDialog.showModal();
+}
+
+editClose.addEventListener("click", () => editDialog.close());
+
+editDialog.addEventListener("click", (event) => {
+  if (event.target === editDialog) editDialog.close();
+});
+
+editForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!editingParticipant || !supabase) return;
+
+  const name = editNameInput.value.trim();
+  const category = getEditCategory();
+  const workplace = editWorkplaceInput.value.trim();
+  const password = editCurrentPasswordInput.value;
+
+  if (!name) {
+    editMessage.textContent = "이름을 입력해주세요.";
+    return;
+  }
+  if (password.length < 4) {
+    editMessage.textContent = "비밀번호는 4자리 이상이어야 합니다.";
+    return;
+  }
+  if (category === "other" && !workplace) {
+    editMessage.textContent = "직장을 입력해주세요.";
+    return;
+  }
+
+  const passwordHash = await hashPassword(password);
+  if (passwordHash !== editingParticipant.edit_password_hash) {
+    editMessage.textContent = "비밀번호가 일치하지 않습니다.";
+    return;
+  }
+
+  const submitButtonInDialog = editForm.querySelector(".edit-submit");
+  submitButtonInDialog.disabled = true;
+  submitButtonInDialog.textContent = "수정 중...";
+
+  const { error } = await supabase
+    .from("party_participants")
+    .update({
+      name,
+      category,
+      workplace: category === "other" ? workplace : null,
+    })
+    .eq("id", editingParticipant.id)
+    .eq("edit_password_hash", passwordHash);
+
+  if (error) {
+    editMessage.textContent = `수정에 실패했어요: ${error.message}`;
+  } else {
+    editDialog.close();
+    await loadParticipants();
+  }
+
+  submitButtonInDialog.disabled = false;
+  submitButtonInDialog.textContent = "정보 수정하기";
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -97,6 +207,7 @@ form.addEventListener("submit", async (event) => {
   const name = nameInput.value.trim();
   const workplace = workplaceInput.value.trim();
   const category = getCategory();
+  const password = editPasswordInput.value;
 
   if (!name) {
     message.textContent = "이름을 입력해주세요.";
@@ -106,15 +217,21 @@ form.addEventListener("submit", async (event) => {
     message.textContent = "직장을 입력해주세요.";
     return;
   }
+  if (password.length < 4) {
+    message.textContent = "수정 비밀번호는 4자리 이상이어야 합니다.";
+    return;
+  }
 
   submitButton.disabled = true;
   submitButton.textContent = "등록 중...";
   message.textContent = "";
 
+  const passwordHash = await hashPassword(password);
   const { error } = await supabase.from("party_participants").insert({
     name,
     category,
     workplace: category === "other" ? workplace : null,
+    edit_password_hash: passwordHash,
   });
 
   if (error) {

@@ -481,6 +481,87 @@ legend { margin-bottom: 8px; }
 .tag { color: var(--primary); font-size: 14px; }
 .empty { height: 230px; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
 
+.participant-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.edit-button {
+  min-height: 36px;
+  border: 1px solid var(--hairline);
+  border-radius: 9999px;
+  padding: 7px 14px;
+  background: var(--canvas);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-dialog {
+  width: min(520px, calc(100vw - 32px));
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  padding: 0;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.edit-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.edit-dialog form {
+  padding: 28px;
+}
+
+.edit-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.edit-heading p {
+  margin: 0 0 6px;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.edit-heading h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.1;
+}
+
+.edit-close {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.edit-message {
+  min-height: 18px;
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.edit-submit {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 17px;
+  cursor: pointer;
+}
+
 @media (max-width: 1068px) {
   .hero h1 { font-size: 40px; }
   .hero { grid-template-columns: minmax(0, 54%) minmax(330px, 46%); }

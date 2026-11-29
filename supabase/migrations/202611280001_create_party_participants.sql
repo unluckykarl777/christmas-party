@@ -3,18 +3,26 @@ create table if not exists public.party_participants (
   name text not null,
   category text not null check (category in ('artist', 'model', 'other')),
   workplace text,
+  edit_password_hash text,
   created_at timestamptz not null default now()
 );
+
+alter table public.party_participants
+add column if not exists edit_password_hash text;
 
 alter table public.party_participants enable row level security;
 
 grant select, insert on table public.party_participants to anon, authenticated;
+grant update on table public.party_participants to anon, authenticated;
 grant usage, select on sequence public.party_participants_id_seq to anon, authenticated;
 
 drop policy if exists "Anyone can view party participants"
 on public.party_participants;
 
 drop policy if exists "Anyone can add party participants"
+on public.party_participants;
+
+drop policy if exists "Anyone can update party participants"
 on public.party_participants;
 
 create policy "Anyone can view party participants"
@@ -26,3 +34,9 @@ create policy "Anyone can add party participants"
 on public.party_participants for insert
 to anon, authenticated
 with check (true);
+
+create policy "Anyone can update party participants"
+on public.party_participants for update
+to anon, authenticated
+using (edit_password_hash is not null)
+with check (edit_password_hash is not null);
