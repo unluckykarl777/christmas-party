@@ -240,11 +240,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 .intro-copy p {
-  margin: 0 0 18px;
+  max-width: 720px;
+  margin: 0 0 20px;
   color: #6e6e73;
   font-size: 17px;
   line-height: 1.47;
   letter-spacing: -0.374px;
+  word-break: keep-all;
 }
 
 .intro-copy p:first-of-type {
@@ -503,6 +505,7 @@ legend { margin-bottom: 8px; }
 }
 
 @media (max-width: 640px) {
+  .desktop-break { display: none; }
   .hero { grid-template-columns: 1fr; min-height: 0; }
   .hero-media, .hero-info { min-height: 0; }
   .hero-media { height: 430px; }
