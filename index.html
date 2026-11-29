@@ -126,6 +126,11 @@
             <input id="edit-password" name="editPassword" type="password" minlength="4" maxlength="32" placeholder="4자리 이상" autocomplete="new-password" />
           </label>
 
+          <label class="field">
+            동반 인원
+            <input id="companion-count" name="companionCount" type="number" min="0" max="19" value="0" inputmode="numeric" />
+          </label>
+
           <p class="message" id="message" role="status"></p>
           <button type="submit" id="submit-button">참가 등록하기</button>
         </form>
@@ -168,6 +173,11 @@
         <label class="field" id="edit-workplace-field" hidden>
           직장
           <input id="edit-workplace" name="workplace" maxlength="60" />
+        </label>
+
+        <label class="field">
+          동반 인원
+          <input id="edit-companion-count" name="editCompanionCount" type="number" min="0" max="19" value="0" inputmode="numeric" />
         </label>
 
         <label class="field">

@@ -15,6 +15,8 @@ const message = document.querySelector("#message");
 const participantList = document.querySelector("#participant-list");
 const emptyList = document.querySelector("#empty-list");
 const editPasswordInput = document.querySelector("#edit-password");
+const companionCountInput = document.querySelector("#companion-count");
+const editCompanionCountInput = document.querySelector("#edit-companion-count");
 const editDialog = document.querySelector("#edit-dialog");
 const editForm = document.querySelector("#edit-form");
 const editClose = document.querySelector("#edit-close");
@@ -31,6 +33,7 @@ const deleteDescription = document.querySelector("#delete-description");
 const deletePasswordInput = document.querySelector("#delete-password");
 const deleteMessage = document.querySelector("#delete-message");
 let deletingParticipant = null;
+let currentParticipants = [];
 
 function getCategory() {
   return document.querySelector('input[name="category"]:checked').value;
@@ -68,7 +71,7 @@ async function loadParticipants() {
 
   const { data, error } = await supabase
     .from("party_participants")
-    .select("id,name,category,workplace,edit_password_hash")
+    .select("id,name,category,workplace,edit_password_hash,companion_count")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -76,21 +79,24 @@ async function loadParticipants() {
     return;
   }
 
-  renderParticipants(data ?? []);
+  currentParticipants = data ?? [];
+  renderParticipants(currentParticipants);
 }
 
 function renderParticipants(participants) {
+  const partySize = (participant) => 1 + (participant.companion_count || 0);
   const counts = {
-    artist: participants.filter((item) => item.category === "artist").length,
-    model: participants.filter((item) => item.category === "model").length,
-    other: participants.filter((item) => item.category === "other").length,
+    artist: participants.filter((item) => item.category === "artist").reduce((sum, item) => sum + partySize(item), 0),
+    model: participants.filter((item) => item.category === "model").reduce((sum, item) => sum + partySize(item), 0),
+    other: participants.filter((item) => item.category === "other").reduce((sum, item) => sum + partySize(item), 0),
   };
+  const totalPartySize = participants.reduce((sum, item) => sum + partySize(item), 0);
 
-  document.querySelector("#total-count").textContent = `${participants.length}명`;
+  document.querySelector("#total-count").textContent = `${totalPartySize}명`;
   document.querySelector("#artist-count").textContent = counts.artist;
   document.querySelector("#model-count").textContent = counts.model;
   document.querySelector("#other-count").textContent = counts.other;
-  document.querySelector("#list-count").textContent = `${participants.length}명`;
+  document.querySelector("#list-count").textContent = `${totalPartySize}명`;
 
   emptyList.hidden = participants.length > 0;
   participantList.replaceChildren();
@@ -119,7 +125,15 @@ function renderParticipants(participants) {
     `;
     item.querySelector(".avatar").textContent = participant.name.slice(0, 1);
     item.querySelector(".person strong").textContent = participant.name;
-    item.querySelector(".person span").textContent = detail;
+    const companionCount = participant.companion_count || 0;
+    item.querySelector(".person span").innerHTML = "";
+    item.querySelector(".person span").append(document.createTextNode(detail));
+    if (companionCount > 0) {
+      const companionLabel = document.createElement("small");
+      companionLabel.className = "companion-label";
+      companionLabel.textContent = `동반 ${companionCount}명`;
+      item.querySelector(".person span").append(companionLabel);
+    }
     item.querySelector(".tag").textContent = categoryLabel;
     item.querySelector(".edit-button").addEventListener("click", () => openEditDialog(participant));
     item.querySelector(".delete-button").addEventListener("click", () => openDeleteDialog(participant));
@@ -136,6 +150,7 @@ function openEditDialog(participant) {
   editingParticipant = participant;
   editNameInput.value = participant.name;
   editWorkplaceInput.value = participant.workplace || "";
+  editCompanionCountInput.value = participant.companion_count || 0;
   editCurrentPasswordInput.value = "";
 
   const categoryRadio = document.querySelector(
@@ -213,6 +228,7 @@ editForm.addEventListener("submit", async (event) => {
   const name = editNameInput.value.trim();
   const category = getEditCategory();
   const workplace = editWorkplaceInput.value.trim();
+  const companionCount = Number.parseInt(editCompanionCountInput.value, 10);
   const password = editCurrentPasswordInput.value;
 
   if (!name) {
@@ -225,6 +241,19 @@ editForm.addEventListener("submit", async (event) => {
   }
   if (category === "other" && !workplace) {
     editMessage.textContent = "직장을 입력해주세요.";
+    return;
+  }
+  if (!Number.isInteger(companionCount) || companionCount < 0 || companionCount > 19) {
+    editMessage.textContent = "동반 인원은 0명 이상 19명 이하로 입력해주세요.";
+    return;
+  }
+  const currentTotal = currentParticipants.reduce(
+    (sum, item) => sum + 1 + (item.companion_count || 0),
+    0,
+  );
+  const oldPartySize = 1 + (editingParticipant.companion_count || 0);
+  if (currentTotal - oldPartySize + companionCount + 1 > 20) {
+    editMessage.textContent = "선착순 20명을 초과할 수 없습니다.";
     return;
   }
 
@@ -244,6 +273,7 @@ editForm.addEventListener("submit", async (event) => {
       name,
       category,
       workplace: category === "other" ? workplace : null,
+      companion_count: companionCount,
     })
     .eq("id", editingParticipant.id)
     .eq("edit_password_hash", passwordHash);
@@ -271,6 +301,7 @@ form.addEventListener("submit", async (event) => {
   const workplace = workplaceInput.value.trim();
   const category = getCategory();
   const password = editPasswordInput.value;
+  const companionCount = Number.parseInt(companionCountInput.value, 10);
 
   if (!name) {
     message.textContent = "이름을 입력해주세요.";
@@ -284,6 +315,18 @@ form.addEventListener("submit", async (event) => {
     message.textContent = "수정 비밀번호는 4자리 이상이어야 합니다.";
     return;
   }
+  if (!Number.isInteger(companionCount) || companionCount < 0 || companionCount > 19) {
+    message.textContent = "동반 인원은 0명 이상 19명 이하로 입력해주세요.";
+    return;
+  }
+  const currentTotal = currentParticipants.reduce(
+    (sum, item) => sum + 1 + (item.companion_count || 0),
+    0,
+  );
+  if (currentTotal + companionCount + 1 > 20) {
+    message.textContent = "선착순 20명을 초과할 수 없습니다.";
+    return;
+  }
 
   submitButton.disabled = true;
   submitButton.textContent = "등록 중...";
@@ -294,6 +337,7 @@ form.addEventListener("submit", async (event) => {
     name,
     category,
     workplace: category === "other" ? workplace : null,
+    companion_count: companionCount,
     edit_password_hash: passwordHash,
   });
 

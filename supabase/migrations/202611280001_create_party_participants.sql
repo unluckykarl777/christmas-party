@@ -3,12 +3,23 @@ create table if not exists public.party_participants (
   name text not null,
   category text not null check (category in ('artist', 'model', 'other')),
   workplace text,
+  companion_count integer not null default 0 check (companion_count between 0 and 19),
   edit_password_hash text,
   created_at timestamptz not null default now()
 );
 
 alter table public.party_participants
 add column if not exists edit_password_hash text;
+
+alter table public.party_participants
+add column if not exists companion_count integer not null default 0;
+
+alter table public.party_participants
+drop constraint if exists party_participants_companion_count_check;
+
+alter table public.party_participants
+add constraint party_participants_companion_count_check
+check (companion_count between 0 and 19);
 
 alter table public.party_participants enable row level security;
 
