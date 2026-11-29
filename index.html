@@ -179,6 +179,24 @@
         <button class="edit-submit" type="submit">정보 수정하기</button>
       </form>
     </dialog>
+    <dialog class="edit-dialog" id="delete-dialog">
+      <form id="delete-form">
+        <div class="edit-heading">
+          <div>
+            <p>PARTICIPANT DELETE</p>
+            <h2>참가 등록 삭제</h2>
+          </div>
+          <button class="edit-close" id="delete-close" type="button" aria-label="닫기">닫기</button>
+        </div>
+        <p class="delete-description" id="delete-description"></p>
+        <label class="field">
+          등록 비밀번호
+          <input id="delete-password" type="password" minlength="4" maxlength="32" placeholder="등록할 때 입력한 비밀번호" autocomplete="current-password" />
+        </label>
+        <p class="edit-message" id="delete-message" role="status"></p>
+        <button class="delete-submit" type="submit">삭제하기</button>
+      </form>
+    </dialog>
     <script type="module" src="/script.js"></script>
   </body>
 </html>

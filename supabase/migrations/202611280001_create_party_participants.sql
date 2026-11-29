@@ -14,6 +14,7 @@ alter table public.party_participants enable row level security;
 
 grant select, insert on table public.party_participants to anon, authenticated;
 grant update on table public.party_participants to anon, authenticated;
+grant delete on table public.party_participants to anon, authenticated;
 grant usage, select on sequence public.party_participants_id_seq to anon, authenticated;
 
 drop policy if exists "Anyone can view party participants"
@@ -23,6 +24,9 @@ drop policy if exists "Anyone can add party participants"
 on public.party_participants;
 
 drop policy if exists "Anyone can update party participants"
+on public.party_participants;
+
+drop policy if exists "Anyone can delete party participants"
 on public.party_participants;
 
 create policy "Anyone can view party participants"
@@ -40,3 +44,8 @@ on public.party_participants for update
 to anon, authenticated
 using (edit_password_hash is not null)
 with check (edit_password_hash is not null);
+
+create policy "Anyone can delete party participants"
+on public.party_participants for delete
+to anon, authenticated
+using (edit_password_hash is not null);

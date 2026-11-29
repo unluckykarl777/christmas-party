@@ -24,6 +24,13 @@ const editWorkplaceField = document.querySelector("#edit-workplace-field");
 const editCurrentPasswordInput = document.querySelector("#edit-current-password");
 const editMessage = document.querySelector("#edit-message");
 let editingParticipant = null;
+const deleteDialog = document.querySelector("#delete-dialog");
+const deleteForm = document.querySelector("#delete-form");
+const deleteClose = document.querySelector("#delete-close");
+const deleteDescription = document.querySelector("#delete-description");
+const deletePasswordInput = document.querySelector("#delete-password");
+const deleteMessage = document.querySelector("#delete-message");
+let deletingParticipant = null;
 
 function getCategory() {
   return document.querySelector('input[name="category"]:checked').value;
@@ -107,6 +114,7 @@ function renderParticipants(participants) {
       <div class="participant-actions">
         <span class="tag ${participant.category}"></span>
         <button class="edit-button" type="button">수정</button>
+        <button class="delete-button" type="button">삭제</button>
       </div>
     `;
     item.querySelector(".avatar").textContent = participant.name.slice(0, 1);
@@ -114,6 +122,7 @@ function renderParticipants(participants) {
     item.querySelector(".person span").textContent = detail;
     item.querySelector(".tag").textContent = categoryLabel;
     item.querySelector(".edit-button").addEventListener("click", () => openEditDialog(participant));
+    item.querySelector(".delete-button").addEventListener("click", () => openDeleteDialog(participant));
     participantList.append(item);
   });
 }
@@ -141,6 +150,60 @@ editClose.addEventListener("click", () => editDialog.close());
 
 editDialog.addEventListener("click", (event) => {
   if (event.target === editDialog) editDialog.close();
+});
+
+function openDeleteDialog(participant) {
+  deletingParticipant = participant;
+  deletePasswordInput.value = "";
+  deleteMessage.textContent = participant.edit_password_hash
+    ? ""
+    : "이 참가자는 이전 등록 방식으로 비밀번호가 없습니다.";
+  deleteDescription.textContent =
+    `${participant.name}님의 참가 등록을 삭제합니다.`;
+  deleteDialog.showModal();
+}
+
+deleteClose.addEventListener("click", () => deleteDialog.close());
+
+deleteDialog.addEventListener("click", (event) => {
+  if (event.target === deleteDialog) deleteDialog.close();
+});
+
+deleteForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!deletingParticipant || !supabase) return;
+
+  const password = deletePasswordInput.value;
+  if (password.length < 4) {
+    deleteMessage.textContent = "비밀번호는 4자리 이상이어야 합니다.";
+    return;
+  }
+
+  const passwordHash = await hashPassword(password);
+  if (passwordHash !== deletingParticipant.edit_password_hash) {
+    deleteMessage.textContent = "비밀번호가 일치하지 않습니다.";
+    return;
+  }
+
+  const submitButton = deleteForm.querySelector(".delete-submit");
+  submitButton.disabled = true;
+  submitButton.textContent = "삭제 중...";
+
+  const { error } = await supabase
+    .from("party_participants")
+    .delete()
+    .eq("id", deletingParticipant.id)
+    .eq("edit_password_hash", passwordHash);
+
+  if (error) {
+    deleteMessage.textContent = `삭제에 실패했어요: ${error.message}`;
+  } else {
+    deleteDialog.close();
+    await loadParticipants();
+  }
+
+  submitButton.disabled = false;
+  submitButton.textContent = "삭제하기";
 });
 
 editForm.addEventListener("submit", async (event) => {
