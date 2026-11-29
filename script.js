@@ -118,7 +118,8 @@ form.addEventListener("submit", async (event) => {
   });
 
   if (error) {
-    message.textContent = "등록에 실패했어요. 테이블 설정을 확인해주세요.";
+    console.error("Participant insert failed:", error);
+    message.textContent = `등록에 실패했어요: ${error.message}`;
   } else {
     form.reset();
     workplaceField.hidden = true;
