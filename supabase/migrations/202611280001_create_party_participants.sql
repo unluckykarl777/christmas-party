@@ -8,6 +8,15 @@ create table if not exists public.party_participants (
 
 alter table public.party_participants enable row level security;
 
+grant select, insert on table public.party_participants to anon, authenticated;
+grant usage, select on sequence public.party_participants_id_seq to anon, authenticated;
+
+drop policy if exists "Anyone can view party participants"
+on public.party_participants;
+
+drop policy if exists "Anyone can add party participants"
+on public.party_participants;
+
 create policy "Anyone can view party participants"
 on public.party_participants for select
 to anon, authenticated
